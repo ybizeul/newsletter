@@ -137,7 +137,7 @@ func (h *Handler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusBadRequest, "authorId and title are required")
 		return
 	}
-	language := normalizeArticleLanguage(req.Language, model.LanguageFrench)
+	language := normalizeArticleLanguage(req.Language, model.LanguageEnglish)
 
 	isPublic := true
 	if req.Public != nil {
@@ -209,7 +209,7 @@ func (h *Handler) ListArticles(w http.ResponseWriter, r *http.Request) {
 			articles[i].Public = true
 		}
 	}
-	if err := h.applyArticleTranslations(r.Context(), articles, preferredLanguage, false, model.LanguageFrench); err != nil {
+	if err := h.applyArticleTranslations(r.Context(), articles, preferredLanguage, false, model.LanguageEnglish); err != nil {
 		h.writeError(w, http.StatusInternalServerError, "failed to hydrate article translations")
 		return
 	}
@@ -310,7 +310,7 @@ func (h *Handler) ClaimArticle(w http.ResponseWriter, r *http.Request, id string
 		return
 	}
 	items := []model.Article{article}
-	if err := h.applyArticleTranslations(r.Context(), items, "", false, model.LanguageFrench); err != nil {
+	if err := h.applyArticleTranslations(r.Context(), items, "", false, model.LanguageEnglish); err != nil {
 		h.writeError(w, http.StatusInternalServerError, "failed to hydrate article translation")
 		return
 	}
@@ -364,7 +364,7 @@ func (h *Handler) UpdateArticle(w http.ResponseWriter, r *http.Request, id strin
 	userOwnsArticle := currentOwner != "" && currentOwner == requester
 	articleIsUnclaimed := currentOwner == ""
 
-	language := normalizeArticleLanguage(req.Language, model.LanguageFrench)
+	language := normalizeArticleLanguage(req.Language, model.LanguageEnglish)
 	now := time.Now().UTC()
 
 	// Only update article metadata if user owns the article or it's unclaimed
@@ -1052,7 +1052,7 @@ func (h *Handler) CreateNewsletter(w http.ResponseWriter, r *http.Request) {
 		h.writeError(w, http.StatusBadRequest, "creatorId and title are required")
 		return
 	}
-	newsletterLanguage := normalizeArticleLanguage(req.Language, model.LanguageFrench)
+	newsletterLanguage := normalizeArticleLanguage(req.Language, model.LanguageEnglish)
 
 	recipientIDs, err := normalizeRecipientIDs(req.RecipientIDs)
 	if err != nil {
@@ -1413,7 +1413,7 @@ func (h *Handler) UpdateNewsletter(w http.ResponseWriter, r *http.Request, id st
 		h.writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	newsletterLanguage := normalizeArticleLanguage(req.Language, normalizeArticleLanguage(string(existing.Language), model.LanguageFrench))
+	newsletterLanguage := normalizeArticleLanguage(req.Language, normalizeArticleLanguage(string(existing.Language), model.LanguageEnglish))
 
 	now := time.Now().UTC()
 	setFields := bson.M{
@@ -1914,7 +1914,7 @@ func (h *Handler) loadNewsletterWithArticles(ctx context.Context, id string) (*m
 			ordered = append(ordered, article)
 		}
 	}
-	preferredArticleLanguage := normalizeArticleLanguage(string(newsletter.Language), model.LanguageFrench)
+	preferredArticleLanguage := normalizeArticleLanguage(string(newsletter.Language), model.LanguageEnglish)
 	if err := h.applyArticleTranslations(ctx, ordered, preferredArticleLanguage, false, model.LanguageEnglish); err != nil {
 		return nil, nil, err
 	}
@@ -2241,7 +2241,9 @@ func (h *Handler) renderNewsletter(ctx context.Context, newsletter model.Newslet
 	}
 	if publicViewURL != "" {
 		hintedURL := html.EscapeString(publicViewURL)
-		hintedFooter := `<p style="margin-top:16px;font-size:13px;color:#666;text-align: center;">If the content of this email is not displayed properly, click <a href="` + hintedURL + `">here</a></p>`
+		hint := newsletterHTMLFallbackHintFor(normalizeArticleLanguage(string(newsletter.Language), model.LanguageEnglish))
+		hintedFooter := `<p style="margin-top:16px;font-size:13px;color:#666;text-align: center;">` +
+			html.EscapeString(hint.Before) + `<a href="` + hintedURL + `">` + html.EscapeString(hint.Link) + `</a>` + html.EscapeString(hint.After) + `</p>`
 		footerHTML += hintedFooter
 	}
 
@@ -2314,7 +2316,8 @@ func (h *Handler) renderNewsletter(ctx context.Context, newsletter model.Newslet
 			text.WriteString(newsletter.FooterMarkdown + "\n\n")
 		}
 		if publicViewURL != "" {
-			text.WriteString("If the content of this email is not displayed properly, click here: " + publicViewURL + "\n\n")
+			hint := newsletterHTMLFallbackHintFor(normalizeArticleLanguage(string(newsletter.Language), model.LanguageEnglish))
+			text.WriteString(hint.Before + hint.Link + hint.After + hint.TextSeparator + publicViewURL + "\n\n")
 		}
 	}
 

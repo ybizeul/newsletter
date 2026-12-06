@@ -30,9 +30,9 @@ func normalizeArticleLanguage(raw string, fallback model.LanguageCode) model.Lan
 
 func defaultArticleLanguage(value model.LanguageCode) model.LanguageCode {
 	if value == "" {
-		return model.LanguageFrench
+		return model.LanguageEnglish
 	}
-	return normalizeArticleLanguage(string(value), model.LanguageFrench)
+	return normalizeArticleLanguage(string(value), model.LanguageEnglish)
 }
 
 func (h *Handler) upsertArticleTranslation(ctx context.Context, articleID string, language model.LanguageCode, owner string, title string, markdown string, contentHTML string, now time.Time) error {

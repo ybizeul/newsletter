@@ -121,8 +121,8 @@ func TestParseMCPFilters(t *testing.T) {
 	if _, err := parseMCPLanguage("english", ""); err == nil {
 		t.Fatal("invalid language was accepted")
 	}
-	language, err := parseMCPLanguage("", model.LanguageFrench)
-	if err != nil || language != model.LanguageFrench {
+	language, err := parseMCPLanguage("", model.LanguageEnglish)
+	if err != nil || language != model.LanguageEnglish {
 		t.Fatalf("parseMCPLanguage() = %q, %v", language, err)
 	}
 	language, err = parseMCPLanguage("EN", "")
@@ -195,8 +195,8 @@ func TestMCPCreateTranslations(t *testing.T) {
 		t.Fatalf("multi create: %v", err)
 	}
 	preview := mcpPreviewTranslation(multi)
-	if preview.Language != model.LanguageFrench || preview.Title != "Bonjour" {
-		t.Fatalf("preview = %#v, want the french translation", preview)
+	if preview.Language != model.LanguageEnglish || preview.Title != "Hello" {
+		t.Fatalf("preview = %#v, want the english translation", preview)
 	}
 	languages := mcpPreparedLanguages(multi)
 	if len(languages) != 2 || languages[0] != "en" || languages[1] != "fr" {
@@ -283,7 +283,7 @@ func TestNewMCPDraftNewsletterIsPrivateDraft(t *testing.T) {
 	if newsletter.Owner != "a@example.com" || newsletter.CreatorID != "subject-a" {
 		t.Fatalf("owner = %q creator = %q", newsletter.Owner, newsletter.CreatorID)
 	}
-	if newsletter.Title != "November" || newsletter.Language != model.LanguageFrench || newsletter.Template != defaultNewsletterTemplateName {
+	if newsletter.Title != "November" || newsletter.Language != model.LanguageEnglish || newsletter.Template != defaultNewsletterTemplateName {
 		t.Fatalf("title/language/template = %q %q %q", newsletter.Title, newsletter.Language, newsletter.Template)
 	}
 	if newsletter.IncludeIndex != true || len(newsletter.ArticleIDs) != 2 || newsletter.ArticleIDs[0] != "a" || newsletter.ArticleIDs[1] != "b" {

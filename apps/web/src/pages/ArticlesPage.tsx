@@ -52,7 +52,7 @@ const ICON_PNG_RASTER_SIZE = 90;
 const RECENT_ARTICLES_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const DEFAULT_NEWSLETTER_CONTENT_WIDTH = 680;
 const TAG_COLORS = ["blue", "teal", "cyan", "grape", "indigo", "violet", "lime", "orange", "pink"] as const;
-const DEFAULT_ARTICLE_LANGUAGE: ArticleLanguageCode = "fr";
+const DEFAULT_ARTICLE_LANGUAGE: ArticleLanguageCode = "en";
 const ADD_LANGUAGE_SEGMENT_VALUE = "__add_language__";
 const ARTICLE_LANGUAGES: Array<{ code: ArticleLanguageCode; label: string }> = [
   { code: "en", label: "English" },
@@ -75,14 +75,14 @@ const ARTICLE_LANGUAGE_FLAGS: Record<ArticleLanguageCode, string> = {
 
 function languageLabel(code?: ArticleLanguageCode): string {
   if (!code) {
-    return "French";
+    return "English";
   }
-  return ARTICLE_LANGUAGES.find((language) => language.code === code)?.label ?? "French";
+  return ARTICLE_LANGUAGES.find((language) => language.code === code)?.label ?? "English";
 }
 
 function languageFlag(code?: ArticleLanguageCode): string {
-  if (!code) return ARTICLE_LANGUAGE_FLAGS.fr;
-  return ARTICLE_LANGUAGE_FLAGS[code] ?? ARTICLE_LANGUAGE_FLAGS.fr;
+  if (!code) return ARTICLE_LANGUAGE_FLAGS.en;
+  return ARTICLE_LANGUAGE_FLAGS[code] ?? ARTICLE_LANGUAGE_FLAGS.en;
 }
 
 function browserArticleListLanguage(): ArticleLanguageCode {

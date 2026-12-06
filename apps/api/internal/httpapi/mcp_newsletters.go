@@ -28,7 +28,7 @@ func (h *Handler) registerMCPNewsletterTools(server *mcp.Server, readOnly, write
 	}, h.mcpGetNewsletter)
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "create_newsletter",
-		Description: "Create a private draft newsletter. Title is required. Language defaults to fr. Owner and creator are taken from the access token.",
+		Description: "Create a private draft newsletter. Title is required. Language defaults to en. Owner and creator are taken from the access token.",
 		Annotations: write,
 	}, h.mcpCreateNewsletter)
 	mcp.AddTool(server, &mcp.Tool{
@@ -85,7 +85,7 @@ type mcpNewsletterDetail struct {
 
 type mcpCreateNewsletterInput struct {
 	Title           string   `json:"title" jsonschema:"newsletter title"`
-	Language        string   `json:"language,omitempty" jsonschema:"optional edition language such as en or fr. Defaults to fr"`
+	Language        string   `json:"language,omitempty" jsonschema:"optional edition language such as en or fr. Defaults to en"`
 	Template        string   `json:"template,omitempty" jsonschema:"optional template name. Defaults to default"`
 	IntroMarkdown   string   `json:"introMarkdown,omitempty" jsonschema:"optional intro markdown"`
 	FooterMarkdown  string   `json:"footerMarkdown,omitempty" jsonschema:"optional footer markdown"`
@@ -335,7 +335,7 @@ func newMCPDraftNewsletter(user *User, in mcpCreateNewsletterInput, now time.Tim
 	if title == "" {
 		return model.Newsletter{}, fmt.Errorf("title is required")
 	}
-	language, err := parseMCPLanguage(in.Language, model.LanguageFrench)
+	language, err := parseMCPLanguage(in.Language, model.LanguageEnglish)
 	if err != nil {
 		return model.Newsletter{}, err
 	}
@@ -395,7 +395,7 @@ func applyMCPNewsletterUpdate(existing model.Newsletter, in mcpUpdateNewsletterI
 	existing.Title = title
 	existing.UpdatedAt = now.UTC()
 	if in.Language != nil {
-		language, err := parseMCPLanguage(*in.Language, model.LanguageFrench)
+		language, err := parseMCPLanguage(*in.Language, model.LanguageEnglish)
 		if err != nil {
 			return model.Newsletter{}, err
 		}

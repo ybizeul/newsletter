@@ -66,7 +66,7 @@ const SEND_POLL_INTERVAL_MS = 2000;
 const SEND_POLL_MAX_ERRORS = 10;
 const ARTICLE_REUSE_WARNING_TEXT = "already used in another newsletter with this header";
 const DEFAULT_NEWSLETTER_TEMPLATE = "default";
-const DEFAULT_NEWSLETTER_LANGUAGE: ArticleLanguageCode = "fr";
+const DEFAULT_NEWSLETTER_LANGUAGE: ArticleLanguageCode = "en";
 const NO_HEADER_OPTION_VALUE = "__none__";
 const NEWSLETTER_LANGUAGE_OPTIONS: Array<{ value: ArticleLanguageCode; label: string }> = [
   { value: "en", label: "English" },

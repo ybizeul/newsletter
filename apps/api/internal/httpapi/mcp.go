@@ -179,7 +179,7 @@ type mcpArticleDetail struct {
 type mcpCreateArticleInput struct {
 	Title        string                `json:"title,omitempty" jsonschema:"title used when translations is omitted"`
 	Markdown     string                `json:"markdown,omitempty" jsonschema:"markdown used when translations is omitted"`
-	Language     string                `json:"language,omitempty" jsonschema:"optional language code such as en or fr. Defaults to fr when translations is omitted"`
+	Language     string                `json:"language,omitempty" jsonschema:"optional language code such as en or fr. Defaults to en when translations is omitted"`
 	Translations []mcpTranslationInput `json:"translations,omitempty" jsonschema:"one or more translations. Do not combine with title, markdown, or language"`
 	Tags         []string              `json:"tags,omitempty" jsonschema:"optional tags"`
 }
@@ -533,7 +533,7 @@ func mcpCreateTranslations(in mcpCreateArticleInput) ([]mcpPreparedTranslation, 
 	if len(in.Translations) > 0 {
 		return prepareMCPTranslations(in.Translations, false)
 	}
-	language, err := parseMCPLanguage(in.Language, model.LanguageFrench)
+	language, err := parseMCPLanguage(in.Language, model.LanguageEnglish)
 	if err != nil {
 		return nil, err
 	}
@@ -593,7 +593,7 @@ func prepareMCPTranslations(inputs []mcpTranslationInput, allowRemove bool) ([]m
 
 func mcpPreviewTranslation(items []mcpPreparedTranslation) mcpPreparedTranslation {
 	for _, item := range items {
-		if !item.Remove && item.Language == model.LanguageFrench {
+		if !item.Remove && item.Language == model.LanguageEnglish {
 			return item
 		}
 	}
@@ -829,7 +829,7 @@ func mcpTranslation(article model.Article, byLang map[model.LanguageCode]model.A
 		}
 		return translation, true
 	}
-	if translation, ok := pickArticleTranslation(byLang, "", false, model.LanguageFrench); ok && !isBlankArticleTranslation(translation) {
+	if translation, ok := pickArticleTranslation(byLang, "", false, model.LanguageEnglish); ok && !isBlankArticleTranslation(translation) {
 		return translation, true
 	}
 	if strings.TrimSpace(article.Title) == "" && strings.TrimSpace(article.Markdown) == "" && strings.TrimSpace(article.ContentHTML) == "" {
