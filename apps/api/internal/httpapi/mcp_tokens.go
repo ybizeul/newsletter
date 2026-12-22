@@ -22,7 +22,8 @@ const (
 
 // mcpTokenDoc deliberately contains no plaintext token field. The SHA-256
 // digest is sufficient for lookup and means a database disclosure cannot be
-// used to authenticate to the MCP endpoint.
+// used to authenticate to MCP or the read API. The collection name stays
+// mcp_tokens so tokens issued before the API token rename keep working.
 type mcpTokenDoc struct {
 	ID         string     `bson:"_id"`
 	TokenHash  string     `bson:"tokenHash"`

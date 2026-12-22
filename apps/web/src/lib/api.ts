@@ -1,4 +1,4 @@
-import type { Article, ArticleLanguageCode, ArticleSummary, Contact, Header, ListResponse, MCPToken, Newsletter, NewsletterPreview, NewsletterSummary } from "../types/domain";
+import type { APIToken, Article, ArticleLanguageCode, ArticleSummary, Contact, Header, ListResponse, Newsletter, NewsletterPreview, NewsletterSummary } from "../types/domain";
 
 const API_ROOT = "/api";
 
@@ -327,20 +327,20 @@ export async function putSavedIcons(icons: string[]): Promise<string[]> {
   return data.icons;
 }
 
-export async function listMCPTokens(): Promise<MCPToken[]> {
-  const data = await request<ListResponse<MCPToken>>("/mcp-tokens");
+export async function listAPITokens(): Promise<APIToken[]> {
+  const data = await request<ListResponse<APIToken>>("/api-tokens");
   return data.items ?? [];
 }
 
-export async function createMCPToken(label: string): Promise<MCPToken> {
-  return request<MCPToken>("/mcp-tokens", {
+export async function createAPIToken(label: string): Promise<APIToken> {
+  return request<APIToken>("/api-tokens", {
     method: "POST",
     body: JSON.stringify({ label })
   });
 }
 
-export async function revokeMCPToken(id: string): Promise<void> {
-  await request(`/mcp-tokens/${encodeURIComponent(id)}`, {
+export async function revokeAPIToken(id: string): Promise<void> {
+  await request(`/api-tokens/${encodeURIComponent(id)}`, {
     method: "DELETE"
   });
 }

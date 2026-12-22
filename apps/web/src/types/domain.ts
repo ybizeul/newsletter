@@ -142,7 +142,7 @@ export interface ListResponse<T> {
   items: T[];
 }
 
-export interface MCPToken {
+export interface APIToken {
   id: string;
   label: string;
   tokenHint: string;

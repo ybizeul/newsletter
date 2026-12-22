@@ -384,55 +384,105 @@ func (a *OIDCAuth) Middleware(next http.Handler) http.Handler {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cookie, err := r.Cookie(sessionCookieName)
-		if err != nil || cookie.Value == "" {
-			http.Error(w, `{"error":"not authenticated"}`, http.StatusUnauthorized)
+		user, accessToken, status := a.sessionPrincipal(r)
+		if status != sessionOK {
+			message := `{"error":"not authenticated"}`
+			if status == sessionInvalid {
+				message = `{"error":"invalid session"}`
+			}
+			http.Error(w, message, http.StatusUnauthorized)
 			return
 		}
 
-		payload, err := a.loadSession(r.Context(), cookie.Value)
-		if err != nil {
-			http.Error(w, `{"error":"invalid session"}`, http.StatusUnauthorized)
-			return
-		}
-
-		ctx := contextWithUser(r.Context(), &payload.User)
-		if payload.AccessToken != "" {
-			ctx = context.WithValue(ctx, accessTokenContextKey, payload.AccessToken)
+		ctx := contextWithUser(r.Context(), user)
+		if accessToken != "" {
+			ctx = context.WithValue(ctx, accessTokenContextKey, accessToken)
 		}
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
 
-// MCPBearerMiddleware validates an MCP personal access token and injects its
-// OIDC user into the request context. It is intentionally never a no-op:
-// MCP access is unavailable while OIDC is disabled.
-func (a *OIDCAuth) MCPBearerMiddleware(next http.Handler) http.Handler {
+// ContentReadMiddleware accepts a browser session or an API token.
+// A token can read articles and newsletters with the same visibility as MCP:
+// the caller's articles, public or unclaimed articles, the caller's
+// newsletters, and unclaimed newsletters. It is a no-op while OIDC is
+// disabled, matching Middleware, so single-user mode keeps working.
+func (a *OIDCAuth) ContentReadMiddleware(next http.Handler) http.Handler {
+	if !a.enabled {
+		return next
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !a.enabled {
-			mcpUnauthorized(w)
+		user, accessToken, status := a.sessionPrincipal(r)
+		if status == sessionOK {
+			ctx := contextWithUser(r.Context(), user)
+			if accessToken != "" {
+				ctx = context.WithValue(ctx, accessTokenContextKey, accessToken)
+			}
+			next.ServeHTTP(w, r.WithContext(ctx))
 			return
 		}
 
 		token, ok := bearerToken(r.Header.Get("Authorization"))
 		if !ok {
-			mcpUnauthorized(w)
+			http.Error(w, `{"error":"not authenticated"}`, http.StatusUnauthorized)
+			return
+		}
+		tokenUser, err := a.verifyMCPToken(r.Context(), token)
+		if err != nil {
+			apiTokenUnauthorized(w)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(contextWithUser(r.Context(), tokenUser)))
+	})
+}
+
+const (
+	sessionOK = iota
+	sessionMissing
+	sessionInvalid
+)
+
+func (a *OIDCAuth) sessionPrincipal(r *http.Request) (user *User, accessToken string, status int) {
+	cookie, err := r.Cookie(sessionCookieName)
+	if err != nil || cookie.Value == "" {
+		return nil, "", sessionMissing
+	}
+	payload, err := a.loadSession(r.Context(), cookie.Value)
+	if err != nil {
+		return nil, "", sessionInvalid
+	}
+	return &payload.User, payload.AccessToken, sessionOK
+}
+
+// MCPBearerMiddleware validates an API token and injects its OIDC user into
+// the request context. It is intentionally never a no-op: MCP access is
+// unavailable while OIDC is disabled.
+func (a *OIDCAuth) MCPBearerMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !a.enabled {
+			apiTokenUnauthorized(w)
+			return
+		}
+
+		token, ok := bearerToken(r.Header.Get("Authorization"))
+		if !ok {
+			apiTokenUnauthorized(w)
 			return
 		}
 
 		user, err := a.verifyMCPToken(r.Context(), token)
 		if err != nil {
-			mcpUnauthorized(w)
+			apiTokenUnauthorized(w)
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(contextWithUser(r.Context(), user)))
 	})
 }
 
-func mcpUnauthorized(w http.ResponseWriter) {
+func apiTokenUnauthorized(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusUnauthorized)
-	_, _ = w.Write([]byte(`{"error":"invalid MCP token"}`))
+	_, _ = w.Write([]byte(`{"error":"invalid API token"}`))
 }
 
 func bearerToken(header string) (string, bool) {

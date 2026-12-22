@@ -33,7 +33,7 @@ const (
 )
 
 // MCPEndpoint is the stateless Streamable HTTP handler mounted at /mcp.
-// A personal access token authenticates the caller. Responses are a single
+// An API token authenticates the caller. Responses are a single
 // JSON body, so the request does not stay open as a server-sent event stream.
 func (h *Handler) MCPEndpoint(auth *OIDCAuth) http.Handler {
 	if auth == nil {

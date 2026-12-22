@@ -39,8 +39,8 @@ function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const openMcpAccess = () => {
-    navigate("/mcp-access");
+  const openApiTokens = () => {
+    navigate("/api-tokens");
     close();
   };
 
@@ -154,26 +154,26 @@ function App() {
             <Group gap="xs" wrap="nowrap">
               <ActionIcon
                 hiddenFrom="sm"
-                variant={location.pathname === "/mcp-access" ? "light" : "subtle"}
-                color={location.pathname === "/mcp-access" ? "blue" : "gray"}
+                variant={location.pathname === "/api-tokens" ? "light" : "subtle"}
+                color={location.pathname === "/api-tokens" ? "blue" : "gray"}
                 size="lg"
-                aria-label="MCP access"
-                title="MCP access"
-                onClick={openMcpAccess}
+                aria-label="API tokens"
+                title="API tokens"
+                onClick={openApiTokens}
               >
                 <IconKey size={18} />
               </ActionIcon>
               <Button
                 visibleFrom="sm"
-                variant={location.pathname === "/mcp-access" ? "light" : "subtle"}
-                color={location.pathname === "/mcp-access" ? "blue" : "gray"}
+                variant={location.pathname === "/api-tokens" ? "light" : "subtle"}
+                color={location.pathname === "/api-tokens" ? "blue" : "gray"}
                 size="compact-sm"
                 leftSection={<IconKey size={16} />}
-                aria-label="MCP access"
-                title="MCP access"
-                onClick={openMcpAccess}
+                aria-label="API tokens"
+                title="API tokens"
+                onClick={openApiTokens}
               >
-                MCP
+                API tokens
               </Button>
               <Text size="sm" c="dimmed" truncate style={{ maxWidth: 160 }}>
                 {user.name || user.email}
@@ -412,7 +412,8 @@ function App() {
             <Route path="/headers" element={<HeadersPage />} />
             <Route path="/contacts" element={contactsDisabled ? <Navigate to="/articles" replace /> : <ContactsPage />} />
             <Route path="/newsletters/:id/preview" element={<NewsletterPreviewPage />} />
-            <Route path="/mcp-access" element={oidcEnabled ? <McpAccessPage /> : <Navigate to="/articles" replace />} />
+            <Route path="/api-tokens" element={oidcEnabled ? <McpAccessPage /> : <Navigate to="/articles" replace />} />
+            <Route path="/mcp-access" element={<Navigate to="/api-tokens" replace />} />
             <Route path="*" element={<Navigate to="/articles" replace />} />
           </Routes>
         </Suspense>

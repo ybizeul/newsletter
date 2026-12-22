@@ -19,9 +19,9 @@ import {
 import { useMediaQuery } from "@mantine/hooks";
 import { IconAlertTriangle, IconTrash } from "@tabler/icons-react";
 import { Navigate } from "react-router-dom";
-import { createMCPToken, listMCPTokens, revokeMCPToken } from "../lib/api";
+import { createAPIToken, listAPITokens, revokeAPIToken } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import type { MCPToken } from "../types/domain";
+import type { APIToken } from "../types/domain";
 
 const MAX_LABEL_LENGTH = 100;
 const TOKEN_PLACEHOLDER = "<token>";
@@ -34,6 +34,16 @@ type IssuedToken = {
 
 function mcpEndpoint(): string {
   return `${window.location.origin}/mcp`;
+}
+
+function restExamples(token: string): string {
+  const origin = window.location.origin;
+  return [
+    `curl -H "Authorization: Bearer ${token}" ${origin}/api/articles`,
+    `curl -H "Authorization: Bearer ${token}" ${origin}/api/articles/<id>`,
+    `curl -H "Authorization: Bearer ${token}" ${origin}/api/newsletters`,
+    `curl -H "Authorization: Bearer ${token}" ${origin}/api/newsletters/<id>`
+  ].join("\n");
 }
 
 function claudeCodeCommand(token: string): string {
@@ -57,7 +67,7 @@ function formatTimestamp(value: string | undefined, emptyLabel: string): string 
   });
 }
 
-function withoutSecret(token: MCPToken): MCPToken {
+function withoutSecret(token: APIToken): APIToken {
   return {
     id: token.id,
     label: token.label,
@@ -79,7 +89,7 @@ function CopyAction({ value, label }: { value: string; label: string }) {
   );
 }
 
-function RevokeTokenButton({ token, onRevoke }: { token: MCPToken; onRevoke: (token: MCPToken) => void }) {
+function RevokeTokenButton({ token, onRevoke }: { token: APIToken; onRevoke: (token: APIToken) => void }) {
   return (
     <ActionIcon
       variant="subtle"
@@ -100,14 +110,14 @@ export default function McpAccessPage() {
   const issuedRef = useRef<HTMLDivElement | null>(null);
   const revokeLabelRef = useRef("this token");
 
-  const [tokens, setTokens] = useState<MCPToken[]>([]);
+  const [tokens, setTokens] = useState<APIToken[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [label, setLabel] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [issued, setIssued] = useState<IssuedToken | null>(null);
-  const [revokeTarget, setRevokeTarget] = useState<MCPToken | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<APIToken | null>(null);
   const [isRevoking, setIsRevoking] = useState(false);
 
   const loadTokens = async () => {
@@ -115,7 +125,7 @@ export default function McpAccessPage() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const items = await listMCPTokens();
+      const items = await listAPITokens();
       if (requestId !== listRequest.current) {
         return;
       }
@@ -157,7 +167,7 @@ export default function McpAccessPage() {
     setIsCreating(true);
     setActionError(null);
     try {
-      const created = await createMCPToken(nextLabel);
+      const created = await createAPIToken(nextLabel);
       if (!created.token) {
         setActionError("The server did not return a token secret");
         return;
@@ -181,7 +191,7 @@ export default function McpAccessPage() {
     setIsRevoking(true);
     setActionError(null);
     try {
-      await revokeMCPToken(revokeTarget.id);
+      await revokeAPIToken(revokeTarget.id);
       setTokens((current) => current.filter((token) => token.id !== revokeTarget.id));
       setIssued((current) => (current?.id === revokeTarget.id ? null : current));
       setRevokeTarget(null);
@@ -202,19 +212,20 @@ export default function McpAccessPage() {
 
   const commandToken = issued?.token ?? TOKEN_PLACEHOLDER;
   const command = claudeCodeCommand(commandToken);
+  const restCommand = restExamples(commandToken);
 
   return (
     <Stack gap="lg" p="md" maw={840}>
       <Stack gap={4}>
-        <Title order={2}>MCP access</Title>
+        <Title order={2}>API tokens</Title>
         <Text size="sm" c="dimmed">
-          Personal access tokens let Claude Code, Cursor, and Claude Desktop search articles you can see and create private drafts as you. A token cannot send newsletters, change contacts, or delete content. The secret is shown once, when you create the token.
+          API tokens authenticate the MCP server and read articles and newsletters from the REST API. A token sees the same content an MCP client sees: your articles, public articles, unclaimed articles, your newsletters, and unclaimed newsletters. Sending, contacts, headers, and edits stay on your signed-in session. The secret is shown once, when you create the token.
         </Text>
       </Stack>
 
       <Paper withBorder p="md">
         <Stack gap="sm">
-          <Text fw={600}>Create a token</Text>
+          <Text fw={600}>Create an API token</Text>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -237,7 +248,7 @@ export default function McpAccessPage() {
                   required
                 />
                 <Button type="submit" loading={isCreating} disabled={!label.trim()}>
-                  Create token
+                  Create API token
                 </Button>
               </Group>
             </Stack>
@@ -258,7 +269,7 @@ export default function McpAccessPage() {
             </Alert>
             <Group align="flex-end" wrap="wrap" gap="sm">
               <TextInput
-                label="Personal access token"
+                label="API token"
                 value={issued.token}
                 readOnly
                 spellCheck={false}
@@ -296,8 +307,23 @@ export default function McpAccessPage() {
         </Stack>
       </Paper>
 
+      <Paper withBorder p="md">
+        <Stack gap="sm">
+          <Text fw={600}>Read the REST API</Text>
+          <Text size="sm" c="dimmed">
+            {issued
+              ? "These requests use the token you just created. Copy them before you dismiss the secret."
+              : "Send the API token as a bearer token. Replace the placeholder after you create one."}
+          </Text>
+          <Code block style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            {restCommand}
+          </Code>
+          <CopyAction value={restCommand} label="Copy requests" />
+        </Stack>
+      </Paper>
+
       <Stack gap="sm">
-        <Text fw={600}>Your tokens</Text>
+        <Text fw={600}>Your API tokens</Text>
         {loadError ? (
           <Group gap="sm">
             <Text c="red" size="sm" role="alert">{loadError}</Text>
@@ -311,7 +337,7 @@ export default function McpAccessPage() {
             <Loader size="sm" />
           </Center>
         ) : tokens.length === 0 ? (
-          <Text c="dimmed" size="sm">No tokens yet. Create one to connect a client.</Text>
+          <Text c="dimmed" size="sm">No API tokens yet. Create one to connect a client or call the API.</Text>
         ) : isMobile ? (
           <Stack gap="sm">
             {tokens.map((token) => (
