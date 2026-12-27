@@ -1,5 +1,5 @@
 [tools]
-go = "1.25.9"
+go = "1.27.5"
 
 [tasks."deps:up"]
 description = "Start local dependencies (MongoDB)"
