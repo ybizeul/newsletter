@@ -7,38 +7,28 @@ export default defineConfig({
   plugins: [react(), mkcert()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src")
+      "@": path.resolve(import.meta.dirname, "src")
     }
   },
   build: {
     outDir: "../api/internal/webui/dist",
     emptyOutDir: true,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
-          "vendor-mantine": ["@mantine/core", "@mantine/hooks", "@mantine/dates"],
-          "vendor-tiptap": [
-            "@tiptap/core",
-            "@tiptap/react",
-            "@tiptap/starter-kit",
-            "@tiptap/extensions",
-            "@tiptap/extension-font-family",
-            "@tiptap/extension-highlight",
-            "@tiptap/extension-horizontal-rule",
-            "@tiptap/extension-image",
-            "@tiptap/extension-link",
-            "@tiptap/extension-list",
-            "@tiptap/extension-subscript",
-            "@tiptap/extension-superscript",
-            "@tiptap/extension-table",
-            "@tiptap/extension-table-cell",
-            "@tiptap/extension-table-header",
-            "@tiptap/extension-table-row",
-            "@tiptap/extension-text-align",
-            "@tiptap/extension-text-style",
-            "@tiptap/extension-typography",
-            "@tiptap/extension-underline",
+        codeSplitting: {
+          groups: [
+            {
+              name: "vendor-react",
+              test: /node_modules[\\/](react|react-dom|react-router-dom)[\\/]/,
+            },
+            {
+              name: "vendor-mantine",
+              test: /node_modules[\\/]@mantine[\\/](core|hooks|dates)[\\/]/,
+            },
+            {
+              name: "vendor-tiptap",
+              test: /node_modules[\\/]@tiptap[\\/]/,
+            },
           ],
         },
       },
