@@ -36,7 +36,7 @@ jobs:
         run: |
           npm ci
           npm run build
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: apps/api/go.mod
       - name: Download deps
