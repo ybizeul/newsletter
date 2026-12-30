@@ -1,6 +1,6 @@
 services:
   mongo:
-    image: mongo:7
+    image: mongo:9
     container_name: newsletter-mongo
     restart: unless-stopped
     ports:
