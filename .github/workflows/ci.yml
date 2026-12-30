@@ -13,7 +13,7 @@ jobs:
         working-directory: apps/api
     services:
       mongo:
-        image: mongo:7
+        image: mongo:9
         ports:
           - 27017:27017
         options: >-
